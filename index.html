@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vansh Play — Demo Arcade</title>
+<style>
+:root{--bg:#0b1020;--panel:#151d33;--panel2:#1c2742;--text:#eef3ff;--muted:#9ba9c7;--accent:#7c5cff;--line:#293653}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#19284b 0,#0b1020 48%);font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:var(--text)}
+.wrap{max-width:1050px;margin:auto;padding:22px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{font-weight:900;font-size:22px;letter-spacing:.5px}.brand span{color:#a998ff}.pill{border:1px solid #3b4b70;background:#182440;color:#c9d5f2;padding:7px 11px;border-radius:999px;font-size:12px}
+.hero{margin:24px 0 18px;padding:25px;border:1px solid var(--line);border-radius:22px;background:linear-gradient(120deg,#1b2850,#171d36);box-shadow:0 18px 50px #0005}
+h1{font-size:clamp(27px,5vw,42px);margin:0 0 8px}.sub{color:var(--muted);line-height:1.55;margin:0}
+.notice{margin-top:15px;background:#332a17;border:1px solid #6d5726;color:#ffe2a3;padding:11px 13px;border-radius:12px;font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:16px}
+.card{background:linear-gradient(180deg,var(--panel),#111a2e);border:1px solid var(--line);border-radius:18px;padding:18px;min-width:0}
+.card h2{margin:0 0 6px;font-size:19px}.muted{color:var(--muted);font-size:13px}
+.colors{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:17px 0}
+.color{border:0;border-radius:12px;padding:15px 5px;color:white;font-weight:800;cursor:pointer;min-height:62px;box-shadow:inset 0 -4px #0002}
+.red{background:#e84b65}.green{background:#16a879}.violet{background:#8058e8}
+button{font:inherit}button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.result{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:13px;min-height:48px;margin-top:10px}
+.plane-stage{height:170px;border-radius:14px;background:linear-gradient(180deg,#16284b,#101a31);position:relative;overflow:hidden;margin:15px 0;border:1px solid #304367}
+.cloud{position:absolute;color:#7890bb;opacity:.35;font-size:28px;animation:drift 9s linear infinite}.c1{top:25px;left:10%}.c2{top:80px;left:65%;animation-delay:-4s}
+@keyframes drift{from{transform:translateX(-30px)}to{transform:translateX(300px)}}
+.plane{position:absolute;left:12%;top:95px;font-size:35px;transition:left 2s ease,top 2s ease}
+.mult{font-size:34px;font-weight:900;text-align:center;margin-top:14px}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
+.action{background:var(--accent);color:white;border:0;border-radius:11px;padding:11px 16px;font-weight:750;cursor:pointer}
+.action.secondary{background:#263453;border:1px solid #3b4d72}
+.action:disabled{opacity:.45;cursor:not-allowed}
+.score{font-size:24px;font-weight:850;color:#b8aaff}
+.footer{color:var(--muted);font-size:12px;text-align:center;padding:25px 0 8px}
+@media(max-width:520px){.wrap{padding:14px}.hero{padding:19px}.card{padding:15px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">✦ PLAY<span>NOVA</span></div>
+    <div class="pill">ARCADE DEMO · NO REAL MONEY</div>
+  </header>
+  <section class="hero">
+    <h1>Play. Explore. Learn.</h1>
+    <p class="sub">एक छोटा interactive arcade demo — रंगों की randomness और multiplier animation को समझने के लिए।</p>
+    <div class="notice">यह केवल शैक्षिक डेमो है। इसमें पैसे लगाना, जमा करना, निकालना, दांव लगाना या असली इनाम नहीं हैं।</div>
+  </section>
+
+  <section class="grid">
+    <article class="card">
+      <h2>🎨 Color Explorer</h2>
+      <p class="muted">रंग चुनो और random result देखो। यह prediction या earning game नहीं है।</p>
+      <div class="colors">
+        <button class="color red" data-color="Red">RED</button>
+        <button class="color green" data-color="Green">GREEN</button>
+        <button class="color violet" data-color="Violet">VIOLET</button>
+      </div>
+      <div class="result" id="colorResult" aria-live="polite">अपना पसंदीदा रंग चुनो।</div>
+    </article>
+
+    <article class="card">
+      <h2>✈️ Flight Multiplier Demo</h2>
+      <p class="muted">सिर्फ animation: multiplier कैसे बढ़ता हुआ दिख सकता है, उसका visual example।</p>
+      <div class="plane-stage">
+        <span class="cloud c1">☁</span><span class="cloud c2">☁</span>
+        <span class="plane" id="plane">✈️</span>
+      </div>
+      <div class="mult" id="mult">1.00×</div>
+      <div class="actions">
+        <button class="action" id="fly">Start animation</button>
+        <button class="action secondary" id="reset">Reset</button>
+      </div>
+      <div class="result" id="flightResult" aria-live="polite">यह animation है, कोई wagering या cash-out feature नहीं।</div>
+    </article>
+
+    <article class="card">
+      <h2>📊 Demo Profile</h2>
+      <p class="muted">यहाँ सिर्फ local sample stats दिखते हैं। कोई account या payment नहीं।</p>
+      <p class="muted">Demo activity counter</p>
+      <div class="score" id="count">0</div>
+      <div class="actions"><button class="action secondary" id="activity">Add sample activity</button></div>
+      <div class="result">Data केवल इस पेज के खुले रहने तक रहता है।</div>
+    </article>
+  </section>
+  <div class="footer">PlayNova · Learning prototype · Not a financial or gambling service</div>
+</div>
+<script>
+const colorResult=document.getElementById('colorResult');
+document.querySelectorAll('[data-color]').forEach(btn=>btn.addEventListener('click',()=>{
+  const chosen=btn.dataset.color;
+  const colors=['Red','Green','Violet'];
+  const result=colors[Math.floor(Math.random()*colors.length)];
+  colorResult.textContent=`तुमने ${chosen} चुना। Random sample result: ${result}. हर परिणाम स्वतंत्र और अनिश्चित है।`;
+}));
+let timer=null;
+const mult=document.getElementById('mult'), plane=document.getElementById('plane'), flightResult=document.getElementById('flightResult');
+document.getElementById('fly').addEventListener('click',()=>{
+  if(timer)return;
+  let n=1;
+  document.getElementById('fly').disabled=true;
+  flightResult.textContent='Animation चल रही है…';
+  timer=setInterval(()=>{
+    n+=0.13;
+    mult.textContent=n.toFixed(2)+'×';
+    plane.style.left=Math.min(75,12+(n-1)*23)+'%';
+    plane.style.top=Math.max(18,95-(n-1)*22)+'px';
+    if(n>=3){clearInterval(timer);timer=null;document.getElementById('fly').disabled=false;flightResult.textContent='Animation पूरी हुई। इसे दोबारा चलाने के लिए Start दबाओ।';}
+  },250);
+});
+document.getElementById('reset').addEventListener('click',()=>{
+  if(timer){clearInterval(timer);timer=null}
+  mult.textContent='1.00×';plane.style.left='12%';plane.style.top='95px';
+  document.getElementById('fly').disabled=false;
+  flightResult.textContent='Animation reset हो गई।';
+});
+let count=0;
+document.getElementById('activity').addEventListener('click',()=>{
+  count++;document.getElementById('count').textContent=count;
+});
+</script>
+</body>
+</html>
